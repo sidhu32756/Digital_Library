@@ -1,35 +1,13 @@
-{
+﻿{
   "info": {
     "name": "Archivalia - SOA Microservices Demo",
     "_postman_id": "archivalia-soa-2026",
-    "description": "API collection for Archivalia. Credential variables are blank placeholders; set them locally and manually copy the login token into the token variable. No credentials are included.",
+    "description": "Complete API collection for Archivalia E-Library System. Run in ORDER for best demo.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {
-      "key": "gateway",
-      "value": "http://localhost:8080"
-    },
-    {
-      "key": "token",
-      "value": ""
-    },
-    {
-      "key": "admin_username",
-      "value": ""
-    },
-    {
-      "key": "admin_password",
-      "value": ""
-    },
-    {
-      "key": "student_username",
-      "value": ""
-    },
-    {
-      "key": "student_password",
-      "value": ""
-    }
+    { "key": "gateway", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" }
   ],
   "item": [
     {
@@ -37,72 +15,32 @@
       "item": [
         {
           "name": "1. Login as Admin (Get JWT Token)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "var resp = pm.response.json();",
+            "pm.collectionVariables.set('token', resp.token);",
+            "console.log('Token saved:', resp.token);"
+          ]}}],
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"username\": \"{{admin_username}}\", \"password\": \"{{admin_password}}\"}"
-            },
-            "url": {
-              "raw": "{{gateway}}/api/auth/login",
-              "host": [
-                "{{gateway}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ]
-            }
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": { "mode": "raw", "raw": "{\"username\": \"admin\", \"password\": \"admin123\"}" },
+            "url": { "raw": "{{gateway}}/api/auth/login", "host": ["{{gateway}}"], "path": ["api","auth","login"] }
           }
         },
         {
           "name": "2. Login as Student User",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"username\": \"{{student_username}}\", \"password\": \"{{student_password}}\"}"
-            },
-            "url": {
-              "raw": "{{gateway}}/api/auth/login",
-              "host": [
-                "{{gateway}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ]
-            }
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": { "mode": "raw", "raw": "{\"username\": \"user\", \"password\": \"user123\"}" },
+            "url": { "raw": "{{gateway}}/api/auth/login", "host": ["{{gateway}}"], "path": ["api","auth","login"] }
           }
         },
         {
           "name": "3. Try WITHOUT Token (Should fail 401)",
           "request": {
             "method": "GET",
-            "url": {
-              "raw": "{{gateway}}/api/books",
-              "host": [
-                "{{gateway}}"
-              ],
-              "path": [
-                "api",
-                "books"
-              ]
-            }
+            "url": { "raw": "{{gateway}}/api/books", "host": ["{{gateway}}"], "path": ["api","books"] }
           }
         }
       ]
@@ -114,74 +52,24 @@
           "name": "4. Get All Books",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/books",
-              "host": [
-                "{{gateway}}"
-              ],
-              "path": [
-                "api",
-                "books"
-              ]
-            }
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": { "raw": "{{gateway}}/api/books", "host": ["{{gateway}}"], "path": ["api","books"] }
           }
         },
         {
           "name": "5. Search Books (keyword=spring)",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/books/search?keyword=spring",
-              "host": [
-                "{{gateway}}"
-              ],
-              "path": [
-                "api",
-                "books",
-                "search"
-              ],
-              "query": [
-                {
-                  "key": "keyword",
-                  "value": "spring"
-                }
-              ]
-            }
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": { "raw": "{{gateway}}/api/books/search?keyword=spring", "host": ["{{gateway}}"], "path": ["api","books","search"], "query": [{"key":"keyword","value":"spring"}] }
           }
         },
         {
           "name": "6. Get Available Books",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/books/available",
-              "host": [
-                "{{gateway}}"
-              ],
-              "path": [
-                "api",
-                "books",
-                "available"
-              ]
-            }
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": { "raw": "{{gateway}}/api/books/available", "host": ["{{gateway}}"], "path": ["api","books","available"] }
           }
         },
         {
@@ -189,53 +77,19 @@
           "request": {
             "method": "POST",
             "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
+              {"key": "Authorization", "value": "Bearer {{token}}"},
+              {"key": "Content-Type", "value": "application/json"}
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"title\": \"SOA with Spring Boot\", \"author\": \"Project team member\", \"isbn\": \"978-0000000001\", \"category\": \"Software Architecture\", \"type\": \"E-Book\", \"description\": \"Service Oriented Architecture implementation guide\", \"totalCopies\": 3}"
-            },
-            "url": {
-              "raw": "{{gateway}}/api/books",
-              "host": [
-                "{{gateway}}"
-              ],
-              "path": [
-                "api",
-                "books"
-              ]
-            }
+            "body": { "mode": "raw", "raw": "{\"title\": \"SOA with Spring Boot\", \"author\": \"Damu Balaji\", \"isbn\": \"978-0000000001\", \"category\": \"Software Architecture\", \"type\": \"E-Book\", \"description\": \"Service Oriented Architecture implementation guide\", \"totalCopies\": 3}" },
+            "url": { "raw": "{{gateway}}/api/books", "host": ["{{gateway}}"], "path": ["api","books"] }
           }
         },
         {
           "name": "8. Check Book Availability (Book ID 1)",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/books/1/available",
-              "host": [
-                "{{gateway}}"
-              ],
-              "path": [
-                "api",
-                "books",
-                "1",
-                "available"
-              ]
-            }
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": { "raw": "{{gateway}}/api/books/1/available", "host": ["{{gateway}}"], "path": ["api","books","1","available"] }
           }
         }
       ]
@@ -248,102 +102,35 @@
           "request": {
             "method": "POST",
             "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
+              {"key": "Authorization", "value": "Bearer {{token}}"},
+              {"key": "Content-Type", "value": "application/json"}
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"bookId\": 1, \"bookTitle\": \"Introduction to Algorithms\"}"
-            },
-            "url": {
-              "raw": "{{gateway}}/api/borrow",
-              "host": [
-                "{{gateway}}"
-              ],
-              "path": [
-                "api",
-                "borrow"
-              ]
-            }
+            "body": { "mode": "raw", "raw": "{\"userId\": \"student001\", \"bookId\": 1, \"bookTitle\": \"Introduction to Algorithms\"}" },
+            "url": { "raw": "{{gateway}}/api/borrow", "host": ["{{gateway}}"], "path": ["api","borrow"] }
           }
         },
         {
           "name": "10. Check Book Availability After Borrow",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/books/1/available",
-              "host": [
-                "{{gateway}}"
-              ],
-              "path": [
-                "api",
-                "books",
-                "1",
-                "available"
-              ]
-            }
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": { "raw": "{{gateway}}/api/books/1/available", "host": ["{{gateway}}"], "path": ["api","books","1","available"] }
           }
         },
         {
           "name": "11. Get User Active Borrows",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/borrow/user/student001/active",
-              "host": [
-                "{{gateway}}"
-              ],
-              "path": [
-                "api",
-                "borrow",
-                "user",
-                "student001",
-                "active"
-              ]
-            }
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": { "raw": "{{gateway}}/api/borrow/user/student001/active", "host": ["{{gateway}}"], "path": ["api","borrow","user","student001","active"] }
           }
         },
         {
           "name": "12. Return Book (Borrow ID 1)",
           "request": {
             "method": "PUT",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/borrow/return/1",
-              "host": [
-                "{{gateway}}"
-              ],
-              "path": [
-                "api",
-                "borrow",
-                "return",
-                "1"
-              ]
-            }
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": { "raw": "{{gateway}}/api/borrow/return/1", "host": ["{{gateway}}"], "path": ["api","borrow","return","1"] }
           }
         }
       ]
@@ -355,76 +142,24 @@
           "name": "13. Preview Fine (5 days overdue)",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/fine/calculate?days=5",
-              "host": [
-                "{{gateway}}"
-              ],
-              "path": [
-                "api",
-                "fine",
-                "calculate"
-              ],
-              "query": [
-                {
-                  "key": "days",
-                  "value": "5"
-                }
-              ]
-            }
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": { "raw": "{{gateway}}/api/fine/calculate?days=5", "host": ["{{gateway}}"], "path": ["api","fine","calculate"], "query": [{"key":"days","value":"5"}] }
           }
         },
         {
           "name": "14. Get User Fines",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/fine/user/student001",
-              "host": [
-                "{{gateway}}"
-              ],
-              "path": [
-                "api",
-                "fine",
-                "user",
-                "student001"
-              ]
-            }
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": { "raw": "{{gateway}}/api/fine/user/student001", "host": ["{{gateway}}"], "path": ["api","fine","user","student001"] }
           }
         },
         {
           "name": "15. Get All Fines (Admin)",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{gateway}}/api/fine/all",
-              "host": [
-                "{{gateway}}"
-              ],
-              "path": [
-                "api",
-                "fine",
-                "all"
-              ]
-            }
+            "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": { "raw": "{{gateway}}/api/fine/all", "host": ["{{gateway}}"], "path": ["api","fine","all"] }
           }
         }
       ]

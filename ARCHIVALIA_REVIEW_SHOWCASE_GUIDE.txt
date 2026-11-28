@@ -5,30 +5,30 @@
 --------------------------------------------------------------------------------
 EMERGENCY: IF PORT ALREADY IN USE - RUN THIS FIRST
 --------------------------------------------------------------------------------
-If a port is occupied, identify the process and stop it only when safe.
+foreach ($port in @(8761,8080,8081,8082,8083)) { $p = Get-NetTCPConnection -LocalPort $port -EA SilentlyContinue | Select -Expand OwningProcess; if($p){Stop-Process -Id $p -Force} }
 
 --------------------------------------------------------------------------------
 PHASE 1: START SERVICES (open 5 terminals, run one per terminal IN ORDER)
 --------------------------------------------------------------------------------
 
 [TERMINAL 1 - EUREKA - START FIRST, WAIT FOR IT]
-cd <PROJECT_ROOT>
+cd C:\Users\damub\OneDrive\Desktop\SOA\archivalia\eureka-server
 mvn spring-boot:run
 
 [TERMINAL 2 - API GATEWAY]
-cd <PROJECT_ROOT>
+cd C:\Users\damub\OneDrive\Desktop\SOA\archivalia\api-gateway
 mvn spring-boot:run
 
 [TERMINAL 3 - BOOK SERVICE]
-cd <PROJECT_ROOT>
+cd C:\Users\damub\OneDrive\Desktop\SOA\archivalia\book-service
 mvn spring-boot:run
 
 [TERMINAL 4 - BORROW SERVICE]
-cd <PROJECT_ROOT>
+cd C:\Users\damub\OneDrive\Desktop\SOA\archivalia\borrow-service
 mvn spring-boot:run
 
 [TERMINAL 5 - FINE SERVICE]
-cd <PROJECT_ROOT>
+cd C:\Users\damub\OneDrive\Desktop\SOA\archivalia\fine-service
 mvn spring-boot:run
 
 --------------------------------------------------------------------------------
@@ -56,7 +56,7 @@ POST http://localhost:8080/api/auth/login
 Body (raw JSON):
 {
   "username": "admin",
-  "password": "[REDACTED]"
+  "password": "admin123"
 }
 >>> COPY the "token" value from response <<<
 
@@ -135,8 +135,8 @@ PHASE 5 (BONUS): TRIGGER A FINE - LATE RETURN DEMO
 BONUS FRONTEND (only if teacher asks for UI)
 --------------------------------------------------------------------------------
 Open: http://localhost:5500
-Login: admin / [REDACTED]
-Administrators can add catalog books. Log in as user / [REDACTED] to borrow available
+Login: admin / admin123
+Administrators can add catalog books. Log in as user / user123 to borrow available
 books for a 14-day loan and view that account's borrowing records and fines.
 
 --------------------------------------------------------------------------------
@@ -166,8 +166,8 @@ via a Feign REST call. No manual intervention needed."
 ================================================================================
 CREDENTIALS SUMMARY
 ================================================================================
-Admin Login:   username=admin    password=[REDACTED]
-User Login:    username=user     password=[REDACTED]
+Admin Login:   username=admin    password=admin123
+User Login:    username=user     password=user123
 H2 Console:    User=sa           Password=(blank)
 
 PORTS:

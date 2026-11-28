@@ -4,7 +4,7 @@
 ---
 
 > IMPORTANT: Services are already running. Keep-alive is pinging them every 2 minutes.
-> Demo accounts: administrator and member roles are available; configure credentials locally.
+> Credentials → admin / admin123 (ADMIN role) | user / user123 (USER role) | damu / damu123 (ADMIN role)
 
 ---
 
@@ -141,7 +141,7 @@ This is called Declarative REST Client — we just declare what we want, Feign d
 
 ## WHAT IS JWT? (Explain simply first)
 
-"Sir, normally websites use sessions. When you login, the server saves that the user is logged in in its memory. Every request checks that memory.
+"Sir, normally websites use sessions. When you login, the server saves 'damu is logged in' in its memory. Every request checks that memory.
 
 Problem: If the server restarts, memory is gone. If you have 10 servers, which one has my session?
 
@@ -186,7 +186,7 @@ If someone changes the payload, the signature breaks → we reject it.
 ### STEP 2: Login and get the token
 - Find Request #1: "Login as Admin"
 - POST http://localhost:8080/api/auth/login
-- Body: { "username": "admin", "password": "[REDACTED]" }
+- Body: { "username": "admin", "password": "admin123" }
 - Click Send
 - RESULT: You get a long token string in the response
 - Say: "This is our JWT token. It contains my username 'admin' and role 'ADMIN', and it expires in 24 hours."
@@ -410,3 +410,5 @@ For H2 console: use the JDBC URL for the service:
 Username = sa | Password = leave blank | Click Connect
 
 ---
+
+All the best Damu! You know this project — just speak confidently!
