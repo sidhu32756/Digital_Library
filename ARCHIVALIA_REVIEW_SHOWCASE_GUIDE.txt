@@ -1,0 +1,183 @@
+================================================================================
+          ARCHIVALIA - REVIEW DAY CHEAT SHEET (COPY-PASTE READY)
+================================================================================
+
+--------------------------------------------------------------------------------
+EMERGENCY: IF PORT ALREADY IN USE - RUN THIS FIRST
+--------------------------------------------------------------------------------
+If a port is occupied, identify the process and stop it only when safe.
+
+--------------------------------------------------------------------------------
+PHASE 1: START SERVICES (open 5 terminals, run one per terminal IN ORDER)
+--------------------------------------------------------------------------------
+
+[TERMINAL 1 - EUREKA - START FIRST, WAIT FOR IT]
+cd <PROJECT_ROOT>
+mvn spring-boot:run
+
+[TERMINAL 2 - API GATEWAY]
+cd <PROJECT_ROOT>
+mvn spring-boot:run
+
+[TERMINAL 3 - BOOK SERVICE]
+cd <PROJECT_ROOT>
+mvn spring-boot:run
+
+[TERMINAL 4 - BORROW SERVICE]
+cd <PROJECT_ROOT>
+mvn spring-boot:run
+
+[TERMINAL 5 - FINE SERVICE]
+cd <PROJECT_ROOT>
+mvn spring-boot:run
+
+--------------------------------------------------------------------------------
+PHASE 2: OPEN BROWSER TABS
+--------------------------------------------------------------------------------
+
+http://localhost:8761
+(Eureka - shows all 3 services registered: BOOK, BORROW, FINE)
+
+http://localhost:8081/h2-console
+(Book DB - JDBC URL: jdbc:h2:file:./data/bookdb | User: sa | Password: blank)
+
+http://localhost:8082/h2-console
+(Borrow DB - JDBC URL: jdbc:h2:file:./data/borrowdb | User: sa | Password: blank)
+
+http://localhost:8083/h2-console
+(Fine DB - JDBC URL: jdbc:h2:file:./data/finedb | User: sa | Password: blank)
+
+--------------------------------------------------------------------------------
+PHASE 3: POSTMAN DEMO - COPY PASTE THESE
+--------------------------------------------------------------------------------
+
+--- STEP 1: LOGIN (get token) ---
+POST http://localhost:8080/api/auth/login
+Body (raw JSON):
+{
+  "username": "admin",
+  "password": "[REDACTED]"
+}
+>>> COPY the "token" value from response <<<
+
+--- STEP 2: SHOW SECURITY WALL (no token = blocked) ---
+GET http://localhost:8080/api/books
+(send with NO Authorization header)
+Expected: 401 Unauthorized
+
+--- STEP 3: ACCESS WITH TOKEN ---
+GET http://localhost:8080/api/books
+Header: Authorization: Bearer <paste token here>
+Expected: 200 OK - list of 6 books
+
+--- STEP 4: CHECK BOOK AVAILABILITY ---
+GET http://localhost:8080/api/books/1/available
+Header: Authorization: Bearer <token>
+Note the availableCopies number (should be 5)
+
+--- STEP 5: BORROW A BOOK ---
+POST http://localhost:8080/api/borrow
+Header: Authorization: Bearer <token>
+Body (raw JSON):
+{
+  "bookId": 1,
+  "bookTitle": "Introduction to Algorithms"
+}
+Expected: 201 Created
+The borrower is taken from the authenticated JWT, not from the request body.
+
+--- STEP 6: VERIFY STOCK DECREASED (KEY MOMENT - Feign!) ---
+GET http://localhost:8080/api/books/1/available
+Header: Authorization: Bearer <token>
+Expected: availableCopies dropped from 5 -> 4  <<< SHOW THIS TO TEACHER
+
+--- STEP 7: RETURN THE BOOK ---
+PUT http://localhost:8080/api/borrow/return/1
+Header: Authorization: Bearer <token>
+Expected: 200 OK, status = RETURNED
+
+--------------------------------------------------------------------------------
+PHASE 4: SHOW DATABASES (H2 Consoles)
+--------------------------------------------------------------------------------
+
+[Book DB] http://localhost:8081/h2-console
+SQL: SELECT * FROM BOOKS;
+Shows: 6 books (availableCopies of book 1 = 5 after return)
+
+[Borrow DB] http://localhost:8082/h2-console
+SQL: SELECT * FROM BORROW_RECORDS;
+Shows: borrow record with STATUS = RETURNED
+
+[Fine DB] http://localhost:8083/h2-console
+SQL: SELECT * FROM FINES;
+(Empty unless late return was done)
+
+--------------------------------------------------------------------------------
+PHASE 5 (BONUS): TRIGGER A FINE - LATE RETURN DEMO
+--------------------------------------------------------------------------------
+
+1. Borrow again:
+   POST http://localhost:8080/api/borrow
+   Body: { "bookId": 2, "bookTitle": "Clean Code" }
+
+2. In Borrow DB H2 console, backdate the due date:
+   UPDATE BORROW_RECORDS SET DUE_DATE = '2026-09-01' WHERE STATUS = 'BORROWED';
+
+3. Return the book:
+   PUT http://localhost:8080/api/borrow/return/2
+   Header: Authorization: Bearer <token>
+
+4. Check Fine DB:
+   SELECT * FROM FINES;
+   >>> Fine appears automatically! Rs.5 per overdue day <<<
+
+--------------------------------------------------------------------------------
+BONUS FRONTEND (only if teacher asks for UI)
+--------------------------------------------------------------------------------
+Open: http://localhost:5500
+Login: admin / [REDACTED]
+Administrators can add catalog books. Log in as user / [REDACTED] to borrow available
+books for a 14-day loan and view that account's borrowing records and fines.
+
+--------------------------------------------------------------------------------
+KEY THINGS TO SAY
+--------------------------------------------------------------------------------
+
+ON EUREKA:
+"Each service registers itself by name. Borrow Service finds Book Service
+through Eureka - no hardcoded IPs needed. This is Service Discovery."
+
+ON 401 vs 200:
+"The API Gateway is our single security checkpoint. It validates JWT tokens
+before forwarding any request to the microservices."
+
+ON AVAILABILITY DROPPING:
+"This proves real-time inter-service communication via Spring Cloud OpenFeign.
+Borrow Service called Book Service automatically to decrement inventory."
+
+ON 3 DATABASES:
+"Each microservice owns its data. Book Service cannot touch Borrow records.
+This is the Database-per-Service pattern - the core of loose coupling."
+
+ON FINE BEING CREATED:
+"When a late return is detected, Borrow Service automatically calls Fine Service
+via a Feign REST call. No manual intervention needed."
+
+================================================================================
+CREDENTIALS SUMMARY
+================================================================================
+Admin Login:   username=admin    password=[REDACTED]
+User Login:    username=user     password=[REDACTED]
+H2 Console:    User=sa           Password=(blank)
+
+PORTS:
+  8761 = Eureka Dashboard
+  8080 = API Gateway (all requests go here)
+  8081 = Book Service + Book H2 DB
+  8082 = Borrow Service + Borrow H2 DB
+  8083 = Fine Service + Fine H2 DB
+  5500 = Frontend (bonus only)
+
+================================================================================
+                         GOOD LUCK WITH YOUR REVIEW!
+================================================================================
